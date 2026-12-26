@@ -25,7 +25,7 @@ input{display:block;width:100%;height:52px;padding:0 14px;font:inherit;color:var
 button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;height:44px;width:92px;border:0;border-radius:8px;background:none;color:var(--t);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .forte{width:100%;min-height:52px;border:0;border-radius:11px;background:var(--g);color:var(--gi);font-size:18px;font-weight:700}.forte:disabled{opacity:.65;cursor:progress}
 .leve{width:100%;min-height:48px;margin-top:10px;border:1px solid var(--m);border-radius:11px;background:none;color:var(--t);font-weight:600}
-#erro:empty{display:none}#erro{margin:0 0 16px;padding:12px 14px;border:1px solid var(--e);border-left-width:5px;border-radius:9px;color:var(--t)}
+#erro:empty,#troca-erro:empty{display:none}#erro,#troca-erro{margin:0 0 16px;padding:12px 14px;border:1px solid var(--e);border-left-width:5px;border-radius:9px;color:var(--t)}
 .ajuda{margin:22px 0 0}.ajuda b{color:var(--t)}
 #lista{display:grid;gap:10px}#lista button{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 16px;text-align:left;border:1px solid var(--l);border-radius:16px;background:var(--i);color:var(--t)}#lista b,#lista small{display:block}#lista small{color:var(--m);font-size:13px}#lista i{flex:none;width:14px;height:40px;border-radius:7px;background:var(--c)}
 @media(min-width:900px){body{grid-template-columns:minmax(0,1fr) minmax(480px,44%);grid-template-rows:1fr}.marca{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:24px;padding:56px}.logo{width:104px;height:104px;border-radius:28px}.logo svg{width:58px}.nome{font-size:clamp(36px,3.6vw,52px);line-height:1.05;letter-spacing:-.035em}main{align-self:center;padding:40px 24px}}
@@ -36,10 +36,15 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
 <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7zm2.6 13h12.8v2H5.6v-2z"/></svg></div><div class="nome">King of Mattresses</div></div>
 <main>
 <section id="t-espera"><h1 id="espera-t">Verificando seu acesso</h1><p role="status" id="espera-p">Aguarde um instante.</p></section>
-<form id="t-login" hidden><h1>Entrar no sistema</h1><p>Use o e-mail e a senha da sua conta. O seu sistema abre sozinho.</p>
-<div class="campo"><label for="email">E-mail</label><input id="email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="username" required aria-describedby="erro"></div>
+<form id="t-login" hidden><h1>Entrar no sistema</h1><p>Use seu e-mail ou CPF e a sua senha. O seu sistema abre sozinho.</p>
+<div class="campo"><label for="email">E-mail ou CPF</label><input id="email" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" required aria-describedby="erro"></div>
 <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required aria-describedby="erro"><button type="button" id="ver" aria-label="Mostrar senha">Mostrar</button></div>
 <p id="erro" role="alert"></p><button class="forte" id="entrar">Entrar</button><button class="leve" id="recuperar" type="button">Criar ou recuperar senha</button><p class="ajuda" id="rec-msg" role="status">Você recebe um link no seu e-mail. Seus dados não são apagados.</p></form>
+<form id="t-troca" hidden><h1>Crie a sua senha</h1><p id="troca-p"></p><input type="text" id="troca-u" autocomplete="username" hidden>
+<div class="campo"><label for="nova">Nova senha</label><input id="nova" type="password" autocomplete="new-password" required aria-describedby="nova-aj troca-erro"></div>
+<div class="campo"><label for="nova2">Repita a nova senha</label><input id="nova2" type="password" autocomplete="new-password" required aria-describedby="troca-erro"></div>
+<p class="ajuda" id="nova-aj" style="margin:0 0 14px">8 caracteres ou mais, com letras e números. Só você conhece esta senha: nem o administrador consegue ver.</p>
+<p id="troca-erro" class="erro" role="alert"></p><button class="forte" id="trocar">Salvar e entrar</button><button class="leve" id="sair3" type="button">Sair da conta</button></form>
 <section id="t-aviso" hidden><h1 id="aviso-t"></h1><p id="aviso-p" role="alert"></p><button class="forte" id="tentar" type="button">Tentar de novo</button><button class="leve" id="outra" type="button">Entrar com outra conta</button></section>
 <section id="t-lista" hidden><h1>Escolha o sistema</h1><p id="lista-p"></p><div id="lista"></div><button class="leve" id="sair2" type="button">Sair da conta</button></section>
 </main>
@@ -54,7 +59,7 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
   var URL_SB='https://zlsakywvhduduwuqhqvc.supabase.co', ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpsc2FreXd2aGR1ZHV3dXFocXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMTM2NDgsImV4cCI6MjExMzY4OTY0OH0.Ft9dqA4Onzln7SmRyint2OvpN18Pn3mG_m4A9Ts2zQQ', DIAS=7;
   var NOMES={central:['Central','Gestão e acompanhamento dos vendedores','#D97706'],loja:['Loja','ERP da Loja','#2dd4bf'],logistica:['Logística','Entregas e roteiro','#ec4899'],estoque:['Estoque','Unidades, pedidos e contagem','#1C4FD6'],clayton:['Clayton Reis','ERP do vendedor','#FFB347'],ronye:['Ronye Teixeira','ERP do vendedor','#C5E86C'],mayara:['Mayara Alves','ERP do vendedor','#FF7EB6'],everton:['Everton','ERP do vendedor','#60A5FA'],maryna:['Maryna Alves','ERP do vendedor','#B794F6']};
   var $=function(i){return document.getElementById(i)}, sb=null, acesso=null, usuario=null, chaves={};
-  function mostrar(t){['espera','login','aviso','lista'].forEach(function(x){$('t-'+x).hidden=x!==t})}
+  function mostrar(t){['espera','login','troca','aviso','lista'].forEach(function(x){$('t-'+x).hidden=x!==t})}
   function espera(t,p){$('espera-t').textContent=t;$('espera-p').textContent=p||'Aguarde um instante.';mostrar('espera')}
   function aviso(t,p){$('aviso-t').textContent=t;$('aviso-p').textContent=p;mostrar('aviso')}
   function prazo(p,ms){return new Promise(function(a,z){var t=setTimeout(function(){z({rede:true})},ms||20000);Promise.resolve(p).then(function(v){clearTimeout(t);a(v)},function(e){clearTimeout(t);z(e)})})}
@@ -73,6 +78,7 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
     return prazo(sb.rpc('meu_acesso')).then(function(r){
       if(r.error)throw{rede:rede({status:r.status}),status:r.status};
       acesso=r.data||{sistemas:[]};
+      if(acesso.estado&&acesso.estado!=='ok')return limpar();   /* bloqueada, encerrada ou com senha temporária: nada fica guardado aqui */
       return ler('acesso').then(function(a){return a&&a.uid!==usuario.id?limpar():null}).then(function(){return guardar('acesso',{uid:usuario.id,em:Date.now(),a:acesso})}).then(function(){   /* acesso retirado: some também o que estava guardado aqui */
         return idb('readwrite',function(st){var q=st.getAllKeys();q.onsuccess=function(){q.result.forEach(function(k){var m=/^(pagina|segredo)\|/.test(k)&&k.split('|').pop();if(m&&(acesso.sistemas||[]).indexOf(m)<0)st.delete(k)})}}).catch(function(){})});
     }).catch(function(e){
@@ -93,7 +99,8 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
       try{sessionStorage.setItem('kom_sistema',m)}catch(e){}
       window.komPortal.sistema=m;sb.auth.stopAutoRefresh();
       history.replaceState(null,'',location.pathname);
-      document.open();document.write(t);document.close();barra();
+      window.komPortal.leitura=(acesso.leitura||[]).indexOf(m)>=0;window.komPortal.gestao=m==='central'&&acesso.papel==='admin';window.komPortal.email=usuario.email;
+      document.open();document.write(t);document.close();barra();vigiar();
     }).catch(function(e){console.error('PORTAL',e);
       if(rede(e))aviso('Não foi possível abrir o sistema','Confira a internet e tente de novo. Nenhum dado foi apagado.');
       else aviso('Sistema indisponível para esta conta','O servidor não liberou esta página. Fale com o administrador. Nenhum dado foi apagado.')});
@@ -108,6 +115,25 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
       a.insertBefore(b,a.lastElementChild);
     },250);
   }
+  var FIM={bloqueado:'Seu acesso está bloqueado. Fale com o administrador.',encerrada:'Sua sessão foi encerrada. Entre de novo.',trocar_senha:'Sua senha foi redefinida. Entre com a senha temporária que o administrador informou.'};
+  /* sistema aberto: confere o acesso a cada 30 s e ao voltar para a tela. O servidor já recusa na hora; isto fecha a tela. */
+  function vigiar(){
+    var indo=false,ultima=Date.now();
+    function fim(t){indo=true;try{sessionStorage.setItem('kom_msg',t);sessionStorage.removeItem('kom_sistema')}catch(e){}
+      document.documentElement.innerHTML='';limpar().then(function(){try{Object.keys(localStorage).forEach(function(k){if(/^sb-.*-auth-token/.test(k))localStorage.removeItem(k)})}catch(e){}location.reload()})}
+    function ver(){
+      if(indo||document.visibilityState==='hidden'||navigator.onLine===false||Date.now()-ultima<4000)return;ultima=Date.now();
+      prazo(sb.rpc('meu_acesso')).then(function(r){
+        if(indo)return;
+        if(r.error){if(r.status!==401&&r.status!==403)return;return prazo(sb.auth.getSession()).then(function(g){if(!(g.data&&g.data.session)&&!(g.error&&rede(g.error)))fim(FIM.encerrada)})}
+        var d=r.data||{},m=window.komPortal.sistema;
+        if(FIM[d.estado])return fim(FIM[d.estado]);
+        if((d.sistemas||[]).indexOf(m)<0)return fim('Seu acesso a este sistema foi retirado. Entre de novo.');
+        if(((d.leitura||[]).indexOf(m)>=0)!==window.komPortal.leitura){indo=true;location.reload()}
+      }).catch(function(){});
+    }
+    setInterval(ver,30000);window.addEventListener('focus',ver);window.addEventListener('online',ver);document.addEventListener('visibilitychange',ver);
+  }
   function escolher(){
     $('lista-p').textContent='Sistemas liberados para '+(acesso.nome||usuario.email)+'.';$('lista').textContent='';
     acesso.sistemas.forEach(function(m){if(!NOMES[m])return;var b=document.createElement('button'),i=document.createElement('i'),s=document.createElement('span'),t=document.createElement('b'),d=document.createElement('small');b.type='button';i.style.setProperty('--c',NOMES[m][2]);t.textContent=NOMES[m][0];d.textContent=NOMES[m][1];s.append(t,d);b.append(i,s);b.onclick=function(){abrir(m)};$('lista').appendChild(b)});
@@ -116,6 +142,8 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
   function seguir(){
     espera('Verificando seu acesso');
     lerAcesso().then(function(){
+      if(acesso.estado==='trocar_senha'){$('troca-p').textContent=(acesso.nome?acesso.nome+', a':'A')+' senha que você usou é temporária. Crie a sua para liberar o sistema.';$('troca-u').value=usuario.email||'';$('nova').value=$('nova2').value=$('troca-erro').textContent='';mostrar('troca');return $('nova').focus()}
+      if(FIM[acesso.estado])return sair(FIM[acesso.estado]);
       var l=acesso.sistemas=(acesso.sistemas||[]).filter(function(m){return NOMES[m]});
       if(!l.length)return aviso('Conta sem sistema liberado','A conta '+usuario.email+' ainda não tem um sistema. Peça a liberação ao administrador.');
       var u='';try{u=sessionStorage.getItem('kom_sistema')||''}catch(e){}
@@ -147,8 +175,14 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
   }
 
   /* ---- o que os sistemas usam ---- */
+  /* função de servidor: devolve os dados ou um erro com texto pronto para a tela */
+  function funcao(corpo){return prazo(sb.functions.invoke('usuarios',{body:corpo}),30000).then(function(r){
+    if(!r.error)return r.data;var x=r.error.context,st=x&&x.status;if(!st||typeof x.json!=='function')throw{rede:true};
+    return x.json().catch(function(){return{}}).then(function(j){throw{status:st,codigo:j.erro,texto:/ /.test(j.erro||'')?j.erro:''}})})}
   window.komPortal={
-    sistema:'',
+    sistema:'',leitura:false,gestao:false,email:'',
+    conta:funcao,
+    rpc:function(n,a){return prazo(sb.rpc(n,a||{})).then(function(r){if(!r.error)return r.data;throw{status:r.status,rede:!r.status||r.status>=500,texto:r.error.code==='22023'?r.error.message:r.error.code==='42501'?'Sua conta não pode fazer isso.':''}})},
     /* volta para o login único */
     login:function(m){try{if(m)sessionStorage.setItem('kom_msg',m);sessionStorage.removeItem('kom_sistema')}catch(e){}location.reload()},
     sair:function(){return sair()},
@@ -169,22 +203,31 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
   $('ver').onclick=function(){var s=$('senha'),v=s.type==='password';s.type=v?'text':'password';this.textContent=v?'Ocultar':'Mostrar';this.setAttribute('aria-label',v?'Ocultar senha':'Mostrar senha');s.focus()};
   /* a resposta é a mesma exista ou não a conta: não revela quem tem cadastro */
   $('recuperar').onclick=function(){var b=this,em=$('email'),v=em.value.trim();$('erro').textContent='';em.removeAttribute('aria-invalid');
-    if(!v||!em.checkValidity()){$('erro').textContent='Escreva seu e-mail acima e toque de novo.';em.setAttribute('aria-invalid','true');return em.focus()}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){$('erro').textContent=v&&v.indexOf('@')<0?'Para receber o link, escreva o e-mail no lugar do CPF.':'Escreva seu e-mail acima e toque de novo.';em.setAttribute('aria-invalid','true');return em.focus()}
     b.disabled=true;prazo(sb.auth.resetPasswordForEmail(v,{redirectTo:new URL('nova-senha/',location.href.split(/[?#]/)[0]).href})).then(function(r){
       if(!r.error)return $('rec-msg').textContent='Se houver uma conta com esse e-mail, o link chega em alguns minutos. Confira também o spam e abra o link mais recente.';
       $('erro').textContent=r.error.status>=500?'O servidor não conseguiu enviar o e-mail agora. A internet está funcionando. Avise o administrador.':r.error.status===429?'Muitos pedidos de link. Espere cerca de uma hora e tente de novo.':rede(r.error)?'Sem conexão com o servidor. Confira a internet e tente de novo.':'Não foi possível enviar o link agora. Tente de novo mais tarde.';
     }).catch(function(){$('erro').textContent='Sem conexão com o servidor. Confira a internet e tente de novo.'}).then(function(){b.disabled=false})};
-  $('tentar').onclick=function(){location.reload()};$('outra').onclick=$('sair2').onclick=function(){sair()};
+  $('tentar').onclick=function(){location.reload()};$('outra').onclick=$('sair2').onclick=$('sair3').onclick=function(){sair()};
+  /* CPF: o servidor encontra a conta e devolve só a sessão; o e-mail da pessoa não é revelado */
+  function porCpf(c,s){return funcao({acao:'entrar',cpf:c,senha:s}).then(function(d){return prazo(sb.auth.setSession(d))},function(e){return{error:e.rede?{name:'AuthRetryableFetchError'}:e.codigo==='limite'?{status:429}:e.codigo==='bloqueado'?{status:403,code:'user_banned'}:e.codigo==='credenciais'?{status:400}:{status:500}}})}
+  $('t-troca').addEventListener('submit',function(e){e.preventDefault();var b=$('trocar'),s=$('nova').value,er=$('troca-erro');er.textContent='';
+    if(s.length<8||!/[a-zà-ú]/i.test(s)||!/\d/.test(s)){er.textContent='Use 8 caracteres ou mais, com letras e números.';return $('nova').focus()}
+    if(s!==$('nova2').value){er.textContent='As duas senhas não são iguais.';return $('nova2').focus()}
+    b.disabled=true;b.textContent='Salvando…';
+    funcao({acao:'trocar',senha:s}).then(function(){return prazo(sb.auth.signInWithPassword({email:usuario.email,password:s})).then(function(r){$('nova').value=$('nova2').value='';if(r.error)return sair('Senha criada. Entre com a senha nova.');usuario=r.data.session.user;seguir()},function(){return sair('Senha criada. Entre com a senha nova.')})},
+      function(x){if(x.status===401)return sair('Sua sessão expirou. Entre de novo com a senha temporária.');if(x.codigo==='nao_precisa')return seguir();er.textContent=x.rede?'Sem conexão com o servidor. Confira a internet e tente de novo.':x.texto||'Não foi possível salvar. Tente de novo.'}).then(function(){b.disabled=false;b.textContent='Salvar e entrar'})});
   $('t-login').addEventListener('submit',function(e){e.preventDefault();
     var b=$('entrar'),em=$('email').value.trim(),s=$('senha').value;b.disabled=true;b.textContent='Entrando…';$('erro').textContent='';['email','senha'].forEach(function(i){$(i).removeAttribute('aria-invalid')});
-    prazo(sb.auth.signInWithPassword({email:em,password:s})).then(function(r){
+    var cpf=em.indexOf('@')<0&&em.replace(/\D/g,'');if(cpf!==false&&(cpf.length!==11||/[^\d.\-\s]/.test(em))){b.disabled=false;b.textContent='Entrar';$('erro').textContent='Escreva o e-mail completo ou os 11 números do CPF.';$('email').setAttribute('aria-invalid','true');return $('email').focus()}
+    (cpf?porCpf(cpf,s):prazo(sb.auth.signInWithPassword({email:em,password:s}))).then(function(r){
       if(!r.error){usuario=r.data.session.user;$('senha').value='';return seguir()}
       var c=r.error.code||'',t=r.error.message||'';
       if(r.error.status===429)return login('Muitas tentativas. Espere alguns minutos e tente de novo.');
       if(rede(r.error))return login('Sem conexão com o servidor. Confira a internet e tente de novo.');
       if(c==='user_banned'||/banned/i.test(t))return login('Esta conta está bloqueada. Fale com o administrador.');
       if(c==='email_not_confirmed'||/not confirmed/i.test(t))return login('Este e-mail ainda não foi confirmado. Fale com o administrador.');
-      login('E-mail ou senha incorretos.');['email','senha'].forEach(function(i){$(i).setAttribute('aria-invalid','true')});$('senha').focus();
+      login('E-mail, CPF ou senha incorretos.');['email','senha'].forEach(function(i){$(i).setAttribute('aria-invalid','true')});$('senha').focus();
     }).catch(function(){login('Sem conexão com o servidor. Confira a internet e tente de novo.')}).then(function(){b.disabled=false;b.textContent='Entrar'})});
 
   if('serviceWorker' in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(function(){});

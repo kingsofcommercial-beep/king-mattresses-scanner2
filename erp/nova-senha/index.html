@@ -11,6 +11,8 @@
  // só o link do e-mail abre o formulário; uma sessão já aberta neste aparelho não conta e não é usada aqui
  var veio=/type=(recovery|invite)/.test(location.hash);
  var sb=supabase.createClient('https://zlsakywvhduduwuqhqvc.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpsc2FreXd2aGR1ZHV3dXFocXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMTM2NDgsImV4cCI6MjExMzY4OTY0OH0.Ft9dqA4Onzln7SmRyint2OvpN18Pn3mG_m4A9Ts2zQQ',{auth:{detectSessionInUrl:true,persistSession:false,flowType:'implicit'}});
+ /* senha temporária: a função de servidor troca e libera a conta; senão, troca comum */
+ function salvar(s){return sb.functions.invoke('usuarios',{body:{acao:'trocar',senha:s}}).then(function(r){if(!r.error)return{};var x=r.error.context;if(!x||typeof x.json!=='function')return{error:{message:'Confira a internet e tente de novo.'}};if(x.status===409)return sb.auth.updateUser({password:s});return x.json().catch(function(){return{}}).then(function(j){return{error:{message:/ /.test(j.erro||'')?j.erro:'Tente de novo.'}}})})}
  function dizer(t){$('mensagem').textContent=t}
  sb.auth.getSession().then(function(r){
   if(veio&&r.data&&r.data.session){$('aviso').textContent='Escolha a nova senha da sua conta.';$('f').hidden=false}
@@ -19,7 +21,7 @@
  $('f').addEventListener('submit',function(e){e.preventDefault();dizer('');
   if($('nova').value!==$('conf').value){dizer('As duas senhas não são iguais.');return}
   $('b').disabled=true;
-  sb.auth.updateUser({password:$('nova').value}).then(function(r){$('b').disabled=false;
+  salvar($('nova').value).then(function(r){$('b').disabled=false;
    if(r.error){dizer('Não foi possível salvar. '+r.error.message);return}
    $('f').hidden=true;$('aviso').innerHTML='Senha salva. <a href="../">Entrar no sistema</a>';sb.auth.signOut({scope:'local'})})});
 })();</script></body></html>
