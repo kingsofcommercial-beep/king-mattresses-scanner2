@@ -172,7 +172,7 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
     if(!v||!em.checkValidity()){$('erro').textContent='Escreva seu e-mail acima e toque de novo.';em.setAttribute('aria-invalid','true');return em.focus()}
     b.disabled=true;prazo(sb.auth.resetPasswordForEmail(v,{redirectTo:new URL('nova-senha/',location.href.split(/[?#]/)[0]).href})).then(function(r){
       if(!r.error)return $('rec-msg').textContent='Se houver uma conta com esse e-mail, o link chega em alguns minutos. Confira também o spam e abra o link mais recente.';
-      $('erro').textContent=r.error.status===429?'Muitos pedidos de link. Espere cerca de uma hora e tente de novo.':rede(r.error)?'Sem conexão com o servidor. Confira a internet e tente de novo.':'Não foi possível enviar o link agora. Tente de novo mais tarde.';
+      $('erro').textContent=r.error.status>=500?'O servidor não conseguiu enviar o e-mail agora. A internet está funcionando. Avise o administrador.':r.error.status===429?'Muitos pedidos de link. Espere cerca de uma hora e tente de novo.':rede(r.error)?'Sem conexão com o servidor. Confira a internet e tente de novo.':'Não foi possível enviar o link agora. Tente de novo mais tarde.';
     }).catch(function(){$('erro').textContent='Sem conexão com o servidor. Confira a internet e tente de novo.'}).then(function(){b.disabled=false})};
   $('tentar').onclick=function(){location.reload()};$('outra').onclick=$('sair2').onclick=function(){sair()};
   $('t-login').addEventListener('submit',function(e){e.preventDefault();
