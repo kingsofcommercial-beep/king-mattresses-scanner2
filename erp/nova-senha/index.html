@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark"><title>King of Mattresses: nova senha</title>
+<style>:root{--bg:#f5f6fa;--p:#fff;--t:#12182b;--m:#5a6478;--l:#c9d0de;--e:#b42318}@media(prefers-color-scheme:dark){:root{--bg:#0b0f1a;--p:#131a2b;--t:#eef1f8;--m:#9aa5bb;--l:#3a4664;--e:#ff9b9b}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding:32px 16px}main{max-width:420px;margin:auto;background:var(--p);border:1px solid var(--l);border-radius:18px;padding:24px}h1{font-size:22px;margin:0 0 8px}p{margin:0;color:var(--m)}form{display:grid;gap:14px;margin-top:20px}label{display:grid;gap:6px;font-size:14px;font-weight:600}input{font:inherit;height:48px;padding:0 12px;border:1px solid var(--l);border-radius:11px;background:var(--bg);color:var(--t);min-width:0}button{font:inherit;font-weight:700;height:48px;border:0;border-radius:11px;background:#1C4FD6;color:#fff}button:disabled{opacity:.6}#mensagem{margin-top:14px;color:var(--e)}[hidden]{display:none!important}</style></head>
+<body><main><h1>Definir nova senha</h1><p id="aviso" role="status">Verificando o link...</p>
+<form id="f" hidden><label>Nova senha (mínimo 8 caracteres)<input id="nova" type="password" autocomplete="new-password" required minlength="8"></label><label>Repita a nova senha<input id="conf" type="password" autocomplete="new-password" required minlength="8"></label><button id="b">Salvar nova senha</button></form>
+<div id="mensagem" role="alert"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>(function(){
+ var $=function(i){return document.getElementById(i)};
+ if(!window.supabase){$('aviso').textContent='Sem conexão. Confira a internet e abra o link de novo.';return}
+ // só o link do e-mail abre o formulário; uma sessão já aberta neste aparelho não conta e não é usada aqui
+ var veio=/type=(recovery|invite)/.test(location.hash);
+ var sb=supabase.createClient('https://zlsakywvhduduwuqhqvc.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpsc2FreXd2aGR1ZHV3dXFocXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMTM2NDgsImV4cCI6MjExMzY4OTY0OH0.Ft9dqA4Onzln7SmRyint2OvpN18Pn3mG_m4A9Ts2zQQ',{auth:{detectSessionInUrl:true,persistSession:false,flowType:'implicit'}});
+ function dizer(t){$('mensagem').textContent=t}
+ sb.auth.getSession().then(function(r){
+  if(veio&&r.data&&r.data.session){$('aviso').textContent='Escolha a nova senha da sua conta.';$('f').hidden=false}
+  else $('aviso').textContent='Abra esta página pelo link do e-mail mais recente. O link vale por pouco tempo; se expirou, peça outro ao administrador.';
+ });
+ $('f').addEventListener('submit',function(e){e.preventDefault();dizer('');
+  if($('nova').value!==$('conf').value){dizer('As duas senhas não são iguais.');return}
+  $('b').disabled=true;
+  sb.auth.updateUser({password:$('nova').value}).then(function(r){$('b').disabled=false;
+   if(r.error){dizer('Não foi possível salvar. '+r.error.message);return}
+   $('f').hidden=true;$('aviso').textContent='Senha salva. Já pode entrar no sistema com a senha nova.';sb.auth.signOut({scope:'local'})})});
+})();</script></body></html>
