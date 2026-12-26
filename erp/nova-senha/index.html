@@ -4,7 +4,7 @@
 <body><main><h1>Definir nova senha</h1><p id="aviso" role="status">Verificando o link...</p>
 <form id="f" hidden><label>Nova senha (mínimo 8 caracteres)<input id="nova" type="password" autocomplete="new-password" required minlength="8"></label><label>Repita a nova senha<input id="conf" type="password" autocomplete="new-password" required minlength="8"></label><button id="b">Salvar nova senha</button></form>
 <div id="mensagem" role="alert"></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../supabase-2.45.4.js"></script>
 <script>(function(){
  var $=function(i){return document.getElementById(i)};
  if(!window.supabase){$('aviso').textContent='Sem conexão. Confira a internet e abra o link de novo.';return}
@@ -14,12 +14,12 @@
  function dizer(t){$('mensagem').textContent=t}
  sb.auth.getSession().then(function(r){
   if(veio&&r.data&&r.data.session){$('aviso').textContent='Escolha a nova senha da sua conta.';$('f').hidden=false}
-  else $('aviso').textContent='Abra esta página pelo link do e-mail mais recente. O link vale por pouco tempo; se expirou, peça outro ao administrador.';
+  else $('aviso').textContent='Abra esta página pelo link do e-mail mais recente. O link vale por pouco tempo; se expirou, peça outro na tela de entrada.';
  });
  $('f').addEventListener('submit',function(e){e.preventDefault();dizer('');
   if($('nova').value!==$('conf').value){dizer('As duas senhas não são iguais.');return}
   $('b').disabled=true;
   sb.auth.updateUser({password:$('nova').value}).then(function(r){$('b').disabled=false;
    if(r.error){dizer('Não foi possível salvar. '+r.error.message);return}
-   $('f').hidden=true;$('aviso').textContent='Senha salva. Já pode entrar no sistema com a senha nova.';sb.auth.signOut({scope:'local'})})});
+   $('f').hidden=true;$('aviso').innerHTML='Senha salva. <a href="../">Entrar no sistema</a>';sb.auth.signOut({scope:'local'})})});
 })();</script></body></html>

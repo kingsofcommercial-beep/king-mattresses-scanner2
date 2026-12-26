@@ -39,7 +39,7 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
 <form id="t-login" hidden><h1>Entrar no sistema</h1><p>Use o e-mail e a senha da sua conta. O seu sistema abre sozinho.</p>
 <div class="campo"><label for="email">E-mail</label><input id="email" type="email" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="username" required aria-describedby="erro"></div>
 <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required aria-describedby="erro"><button type="button" id="ver" aria-label="Mostrar senha">Mostrar</button></div>
-<p id="erro" role="alert"></p><button class="forte" id="entrar">Entrar</button><p class="ajuda"><b>Esqueceu a senha?</b> Peça a redefinição ao administrador. Seus dados não são apagados.</p></form>
+<p id="erro" role="alert"></p><button class="forte" id="entrar">Entrar</button><button class="leve" id="recuperar" type="button">Criar ou recuperar senha</button><p class="ajuda" id="rec-msg" role="status">Você recebe um link no seu e-mail. Seus dados não são apagados.</p></form>
 <section id="t-aviso" hidden><h1 id="aviso-t"></h1><p id="aviso-p" role="alert"></p><button class="forte" id="tentar" type="button">Tentar de novo</button><button class="leve" id="outra" type="button">Entrar com outra conta</button></section>
 <section id="t-lista" hidden><h1>Escolha o sistema</h1><p id="lista-p"></p><div id="lista"></div><button class="leve" id="sair2" type="button">Sair da conta</button></section>
 </main>
@@ -167,6 +167,13 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
   };
 
   $('ver').onclick=function(){var s=$('senha'),v=s.type==='password';s.type=v?'text':'password';this.textContent=v?'Ocultar':'Mostrar';this.setAttribute('aria-label',v?'Ocultar senha':'Mostrar senha');s.focus()};
+  /* a resposta é a mesma exista ou não a conta: não revela quem tem cadastro */
+  $('recuperar').onclick=function(){var b=this,em=$('email'),v=em.value.trim();$('erro').textContent='';em.removeAttribute('aria-invalid');
+    if(!v||!em.checkValidity()){$('erro').textContent='Escreva seu e-mail acima e toque de novo.';em.setAttribute('aria-invalid','true');return em.focus()}
+    b.disabled=true;prazo(sb.auth.resetPasswordForEmail(v,{redirectTo:new URL('nova-senha/',location.href.split(/[?#]/)[0]).href})).then(function(r){
+      if(!r.error)return $('rec-msg').textContent='Se houver uma conta com esse e-mail, o link chega em alguns minutos. Confira também o spam e abra o link mais recente.';
+      $('erro').textContent=r.error.status===429?'Muitos pedidos de link. Espere cerca de uma hora e tente de novo.':rede(r.error)?'Sem conexão com o servidor. Confira a internet e tente de novo.':'Não foi possível enviar o link agora. Tente de novo mais tarde.';
+    }).catch(function(){$('erro').textContent='Sem conexão com o servidor. Confira a internet e tente de novo.'}).then(function(){b.disabled=false})};
   $('tentar').onclick=function(){location.reload()};$('outra').onclick=$('sair2').onclick=function(){sair()};
   $('t-login').addEventListener('submit',function(e){e.preventDefault();
     var b=$('entrar'),em=$('email').value.trim(),s=$('senha').value;b.disabled=true;b.textContent='Entrando…';$('erro').textContent='';['email','senha'].forEach(function(i){$(i).removeAttribute('aria-invalid')});
