@@ -1,5 +1,5 @@
 /* Aplicação única: abre sem internet. Página: rede primeiro (3 s), depois a cópia. Leitor de código: guardado na primeira vez. Dados do Supabase nunca passam por aqui. */
-const C='kom-app-4',CASCA=['./','./manifest.webmanifest','./icone.png','./supabase-2.45.4.js'];
+const C='kom-app-5',CASCA=['./','./manifest.webmanifest','./icone.png','./supabase-2.45.4.js'];
 const LIBS=['https://cdn.jsdelivr.net/npm/barcode-detector@3.2.5/dist/iife/ponyfill.js','https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/reader/zxing_reader.wasm'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C);await c.addAll(CASCA.map(u=>new Request(u,{cache:'reload'})));await Promise.allSettled(LIBS.map(async u=>{const r=await fetch(u,{mode:'cors'});if(r.ok)await c.put(u,r)}));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('kom-app-')&&k!==C)await caches.delete(k);await clients.claim()})()));

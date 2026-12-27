@@ -57,7 +57,7 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
 (function(){
   'use strict';
   var URL_SB='https://zlsakywvhduduwuqhqvc.supabase.co', ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpsc2FreXd2aGR1ZHV3dXFocXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMTM2NDgsImV4cCI6MjExMzY4OTY0OH0.Ft9dqA4Onzln7SmRyint2OvpN18Pn3mG_m4A9Ts2zQQ', DIAS=7;
-  var NOMES={central:['Central','Gestão e acompanhamento dos vendedores','#D97706'],loja:['Loja','ERP da Loja','#2dd4bf'],logistica:['Logística','Entregas e roteiro','#ec4899'],estoque:['Estoque','Unidades, pedidos e contagem','#1C4FD6'],clayton:['Clayton Reis','ERP do vendedor','#FFB347'],ronye:['Ronye Teixeira','ERP do vendedor','#C5E86C'],mayara:['Mayara Alves','ERP do vendedor','#FF7EB6'],everton:['Everton','ERP do vendedor','#60A5FA'],maryna:['Maryna Alves','ERP do vendedor','#B794F6']};
+  var NOMES={central:['Central','Gestão e acompanhamento dos vendedores','#D97706'],loja:['Loja','Vendas, pedidos e restituição','#2dd4bf'],logistica:['Logística','Entregas e roteiro','#ec4899'],estoque:['Estoque','Unidades, pedidos e contagem','#1C4FD6'],clayton:['Clayton Reis','ERP do vendedor','#FFB347'],ronye:['Ronye Teixeira','ERP do vendedor','#C5E86C'],mayara:['Mayara Alves','ERP do vendedor','#FF7EB6'],everton:['Everton','ERP do vendedor','#60A5FA'],maryna:['Maryna Alves','ERP do vendedor','#B794F6']};
   var $=function(i){return document.getElementById(i)}, sb=null, acesso=null, usuario=null, chaves={};
   function mostrar(t){['espera','login','troca','aviso','lista'].forEach(function(x){$('t-'+x).hidden=x!==t})}
   function espera(t,p){$('espera-t').textContent=t;$('espera-p').textContent=p||'Aguarde um instante.';mostrar('espera')}
@@ -99,7 +99,7 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
       try{sessionStorage.setItem('kom_sistema',m)}catch(e){}
       window.komPortal.sistema=m;sb.auth.stopAutoRefresh();
       history.replaceState(null,'',location.pathname);
-      window.komPortal.leitura=(acesso.leitura||[]).indexOf(m)>=0;window.komPortal.gestao=m==='central'&&acesso.papel==='admin';window.komPortal.email=usuario.email;
+      window.komPortal.leitura=(acesso.leitura||[]).indexOf(m)>=0;window.komPortal.gestao=m==='central'&&acesso.papel==='admin';window.komPortal.total=m==='loja'&&acesso.papel==='admin'&&acesso.sistemas.indexOf('central')>=0&&!window.komPortal.leitura;window.komPortal.email=usuario.email;
       document.open();document.write(t);document.close();barra();vigiar();
     }).catch(function(e){console.error('PORTAL',e);
       if(rede(e))aviso('Não foi possível abrir o sistema','Confira a internet e tente de novo. Nenhum dado foi apagado.');
@@ -180,7 +180,7 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
     if(!r.error)return r.data;var x=r.error.context,st=x&&x.status;if(!st||typeof x.json!=='function')throw{rede:true};
     return x.json().catch(function(){return{}}).then(function(j){throw{status:st,codigo:j.erro,texto:/ /.test(j.erro||'')?j.erro:''}})})}
   window.komPortal={
-    sistema:'',leitura:false,gestao:false,email:'',
+    sistema:'',leitura:false,gestao:false,total:false,email:'',
     conta:funcao,
     rpc:function(n,a){return prazo(sb.rpc(n,a||{})).then(function(r){if(!r.error)return r.data;throw{status:r.status,rede:!r.status||r.status>=500,texto:r.error.code==='22023'?r.error.message:r.error.code==='42501'?'Sua conta não pode fazer isso.':''}})},
     /* volta para o login único */
