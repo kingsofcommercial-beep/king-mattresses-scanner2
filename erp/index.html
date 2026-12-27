@@ -86,11 +86,14 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
       return ler('acesso').then(function(a){if(a&&a.uid===usuario.id&&Date.now()-a.em>=0&&Date.now()-a.em<DIAS*864e5){acesso=a.a;return}throw e});
     });
   }
+  /* a Loja completa, com o Franqueado, fica na pasta da Central: o servidor só entrega a quem tem a Central */
+  function total(m){return m==='loja'&&acesso.papel==='admin'&&acesso.sistemas.indexOf('central')>=0&&(acesso.leitura||[]).indexOf(m)<0}
   function pagina(m){
-    return prazo(sb.storage.from('sistemas').download(m+'/index.html',{cache:'no-cache'}),45000).then(function(r){
+    var cheia=total(m),guarda='pagina|'+m+(cheia?'|central':'');
+    return prazo(sb.storage.from('sistemas').download(cheia?'central/loja.html':m+'/index.html',{cache:'no-cache'}),45000).then(function(r){
       if(r.error){var s=Number(r.error.status||r.error.statusCode||(r.error.originalError&&r.error.originalError.status));throw{status:s||0,rede:!s||s>=500}}
-      return r.data.text().then(function(t){return guardar('pagina|'+m,t).then(function(){return t})});
-    }).catch(function(e){if(!rede(e)){return guardar('pagina|'+m,undefined).then(function(){throw e})}return ler('pagina|'+m).then(function(t){if(t)return t;throw e})});
+      return r.data.text().then(function(t){return guardar(guarda,t).then(function(){return t})});
+    }).catch(function(e){if(!rede(e)){return guardar(guarda,undefined).then(function(){throw e})}return ler(guarda).then(function(t){if(t)return t;throw e})});
   }
   function abrir(m){
     if(acesso.sistemas.indexOf(m)<0)return escolher();
@@ -99,7 +102,7 @@ button{font:inherit;cursor:pointer}#ver{position:absolute;right:4px;bottom:4px;h
       try{sessionStorage.setItem('kom_sistema',m)}catch(e){}
       window.komPortal.sistema=m;sb.auth.stopAutoRefresh();
       history.replaceState(null,'',location.pathname);
-      window.komPortal.leitura=(acesso.leitura||[]).indexOf(m)>=0;window.komPortal.gestao=m==='central'&&acesso.papel==='admin';window.komPortal.total=m==='loja'&&acesso.papel==='admin'&&acesso.sistemas.indexOf('central')>=0&&!window.komPortal.leitura;window.komPortal.email=usuario.email;
+      window.komPortal.leitura=(acesso.leitura||[]).indexOf(m)>=0;window.komPortal.gestao=m==='central'&&acesso.papel==='admin';window.komPortal.total=total(m);window.komPortal.email=usuario.email;
       document.open();document.write(t);document.close();barra();vigiar();
     }).catch(function(e){console.error('PORTAL',e);
       if(rede(e))aviso('Não foi possível abrir o sistema','Confira a internet e tente de novo. Nenhum dado foi apagado.');
